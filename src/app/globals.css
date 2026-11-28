@@ -1,26 +1,400 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+  The site sits on a mown pitch at night, under floodlights.
+  - The stadium (page, panels, forms) is dark turf with chalk lines, cut like a game menu.
+  - Things you could hold are paper: match tickets and player cards.
+  - Scores live on the black LED scoreboard, in yellow.
+  Colour utilities like text-mute resolve per surface through the variables below.
+*/
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
+  --color-pitch: #0a5a37;
+  --color-chalk: #f6f8f2;
+  --color-ink: #10231a;
+  --color-board: #14181a;
+  --color-yellow: #ffd23f;
+  --color-red: #e5332a;
+  --color-fg: var(--fg);
+  --color-mute: var(--mute);
+  --color-goal: var(--accent);
+  --color-line: var(--line);
+  --color-card-yellow: var(--warn);
+  --color-card-red: var(--danger);
+  --color-turf: var(--surface);
+  --color-gold: #e8b931;
+  --color-silver: #c9d1cc;
+  --color-bronze: #c27a45;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --fg: #f4f6f1;
+  --mute: #a9b9ae;
+  --accent: #ffffff;
+  --line: rgb(244 246 241 / 0.3);
+  --warn: #ffd23f;
+  --danger: #ff9a92;
+  --surface: transparent;
+  --btn-bg: #f4f6f1;
+  --btn-fg: #0b130f;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--fg);
+  background-color: #050a07;
+  /* mown stripes, and the glow of two floodlights falling off down the page */
+  background-image:
+    radial-gradient(70rem 40rem at 12% -10%, rgb(210 232 218 / 0.07), transparent 70%),
+    radial-gradient(70rem 40rem at 88% -10%, rgb(210 232 218 / 0.07), transparent 70%),
+    repeating-linear-gradient(180deg, rgb(17 48 32 / 0.35) 0 132px, rgb(10 30 20 / 0.35) 132px 264px);
+  background-attachment: fixed, fixed, scroll;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .paper,
+  .ticket,
+  .player-card {
+    --fg: #10231a;
+    --mute: #4a5f54;
+    --accent: #0a5a37;
+    --line: #d2d8cf;
+    --warn: #875a00;
+    --danger: #c3261e;
+    --surface: #ffffff;
+    --btn-bg: #0b130f;
+    --btn-fg: #f4f6f1;
+    color: var(--fg);
+    background: #f7f8f4;
+  }
+  /* A panel in the stand: dark turf, chalk edge, one corner cut off like a game menu. */
+  .card {
+    --fg: #f4f6f1;
+    --mute: #a3b5a9;
+    --accent: #ffd23f;
+    --line: rgb(244 246 241 / 0.18);
+    --warn: #ffd23f;
+    --danger: #ff9a92;
+    --surface: rgb(0 0 0 / 0.35);
+    --btn-bg: #f4f6f1;
+    --btn-fg: #0b130f;
+    --cut: 14px;
+    @apply p-5;
+    color: var(--fg);
+    background:
+      linear-gradient(180deg, rgb(244 246 241 / 0.05), transparent 40%),
+      #0b1a12;
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+    box-shadow: inset 0 0 0 1px rgb(244 246 241 / 0.12), inset 0 1px 0 rgb(244 246 241 / 0.16);
+  }
+
+  .board {
+    --fg: #f4f6f1;
+    --mute: #98a79d;
+    --accent: #ffd23f;
+    --line: rgb(255 255 255 / 0.14);
+    --warn: #ffd23f;
+    --danger: #ff8f86;
+    --surface: #1d2326;
+    --btn-bg: #ffd23f;
+    --btn-fg: #10231a;
+    color: var(--fg);
+    background: #000000;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
+    @apply rounded-md;
+  }
+
+  /* Poster type: the condensed, heavy cut of the same family. */
+  .display {
+    font-stretch: 78%;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+  }
+  .digits {
+    font-stretch: 78%;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-semibold transition-[transform,filter,box-shadow] active:translate-y-px disabled:opacity-50;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+  .btn {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+  }
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    color: var(--fg);
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 2px var(--fg);
+  }
+  .btn-danger {
+    color: var(--danger);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--danger) 55%, transparent);
+  }
+  .btn-danger:hover {
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  .input {
+    @apply w-full rounded border-2 px-3 py-2 text-sm;
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--fg);
+  }
+  .input::placeholder {
+    color: color-mix(in srgb, var(--mute) 65%, transparent);
+  }
+  .input:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+    color: var(--mute);
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-semibold;
+    color: var(--mute);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+
+  /* A chalk line painted on the grass. */
+  .chalk {
+    height: 3px;
+    border-radius: 2px;
+    background: #f6f8f2;
+    opacity: 0.85;
+  }
+
+  /* Match ticket: main part plus a tear-off stub, with punched notches on the perforation. */
+  .ticket {
+    --stub: 7.25rem;
+    --notch: 9px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    border-radius: 6px;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.18);
+    -webkit-mask-image:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-stub {
+    border-left: 2px dashed var(--line);
+    transition: transform 0.18s ease-out;
+    transform-origin: left center;
+  }
+  a.ticket:hover .ticket-stub,
+  a.ticket:focus-visible .ticket-stub {
+    transform: rotate(1.6deg) translateX(2px);
+  }
+
+  .live-dot {
+    @apply inline-block size-2 rounded-full;
+    background: var(--color-red);
+    animation: live 1.6s ease-in-out infinite;
+  }
+}
+
+/* Tournament chat: a chalk touchline runs down the feed, shirt numbers sit on it. */
+.touchline-feed {
+  background: linear-gradient(rgb(244 246 241 / 0.55), rgb(244 246 241 / 0.55)) no-repeat calc(2.125rem - 1px) 0 / 2px 100%;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(244 246 241 / 0.35) transparent;
+}
+.pass-in {
+  animation: pass-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.flap-in {
+  transform-origin: top center;
+  animation: flap-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+.dribble {
+  animation: dribble 0.6s ease-in-out infinite;
+}
+.kick {
+  animation: kick 0.5s ease-out;
+}
+.card-flip {
+  animation: card-flip 0.55s ease-out both;
+}
+.called {
+  animation: called 1.8s ease-out both;
+}
+@keyframes pass-in {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(5px);
+  }
+}
+@keyframes flap-in {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-88deg);
+  }
+}
+@keyframes dribble {
+  50% {
+    transform: translateY(-6px) rotate(180deg);
+  }
+}
+@keyframes kick {
+  40% {
+    transform: translate(12px, -9px) rotate(220deg);
+  }
+}
+@keyframes card-flip {
+  from {
+    transform: perspective(400px) rotateY(92deg);
+  }
+}
+@keyframes called {
+  from {
+    background: rgb(255 210 63 / 0.4);
+  }
+  to {
+    background: rgb(255 210 63 / 0.1);
+  }
+}
+
+/* Screenshot being read: a scanner line sweeps down the preview. */
+.scan-line {
+  background: linear-gradient(180deg, transparent, rgb(255 210 63 / 0.45) 60%, #ffd23f 62%, transparent 64%);
+  animation: scan 1.3s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  to {
+    transform: translateY(calc(14rem - 2.5rem));
+  }
+}
+
+/* Friendly lobby radar */
+.radar-sweep {
+  transform-origin: 100px 100px;
+  animation: sweep 3.2s linear infinite;
+}
+.radar-blip {
+  animation: blip 3.2s ease-out infinite;
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes blip {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+
+@keyframes live {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 1200);
+  }
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes roll {
+  0% {
+    transform: translateX(-70px) rotate(-360deg);
+  }
+  50% {
+    transform: translateX(70px) rotate(360deg);
+  }
+  100% {
+    transform: translateX(-70px) rotate(-360deg);
+  }
+}
+@keyframes net {
+  20% {
+    transform: translateY(-3px) scaleY(1.03);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+}
+
+.draw-in {
+  stroke-dasharray: var(--len, 1200);
+  stroke-dashoffset: 0;
+  animation: draw 1.4s ease-out;
+}
+.ticker-track {
+  animation: ticker 48s linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-in,
+  .ticker-track,
+  .live-dot,
+  .radar-sweep,
+  .scan-line,
+  .radar-blip,
+  .pass-in,
+  .flap-in,
+  .dribble,
+  .kick,
+  .card-flip,
+  .rolling {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Player card: tilts toward the pointer; a soft floodlight sheen follows it. */
+.player-card {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 3px var(--tier),
+    0 18px 40px -12px rgb(0 0 0 / 0.7);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+.card-sheen {
+  background: radial-gradient(18rem 18rem at var(--gx, 30%) var(--gy, 0%), rgb(255 255 255 / 0.28), transparent 55%);
+  mix-blend-mode: soft-light;
 }
