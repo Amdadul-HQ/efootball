@@ -6,12 +6,21 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:start": "pnpm dlx --allow-build=supabase supabase@latest start -x studio,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor,mailpit",
+    "db:stop": "pnpm dlx --allow-build=supabase supabase@latest stop",
+    "db:schema": "docker exec -i supabase_db_efootball psql -U postgres -v ON_ERROR_STOP=1 -q < supabase/schema.sql",
+    "test:e2e": "node --env-file=.env.local scripts/e2e-local.mjs",
+    "db:reset": "pnpm dlx --allow-build=supabase supabase@latest db reset && pnpm db:schema",
+    "db:seed": "node --env-file=.env.local scripts/seed-demo.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

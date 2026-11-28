@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# real match screenshots used to tune OCR
+ocr-samples/
+
+# keep the env template, ignore real env files above
+!.env.example
+
+# local tooling
+.claude/
+*.traineddata
